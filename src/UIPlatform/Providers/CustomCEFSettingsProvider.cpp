@@ -7,6 +7,11 @@ namespace NL::Providers
     {
     }
 
+    void CustomCEFSettingsProvider::SetGlobalSettings(NL::UI::Settings a_settings)
+    {
+        m_settings = a_settings;
+    }
+
     NL::UI::Settings CustomCEFSettingsProvider::GetGlobalSettings()
     {
         return m_settings;

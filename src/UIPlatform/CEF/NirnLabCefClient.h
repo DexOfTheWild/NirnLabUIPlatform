@@ -5,12 +5,15 @@
 #include "Render/CEFCopyRenderLayer.h"
 #include "Providers/ICEFSettingsProvider.h"
 
+#include <include/cef_permission_handler.h>
+
 namespace NL::CEF
 {
     class NirnLabCefClient : public CefClient,
                              public CefLifeSpanHandler,
                              public CefLoadHandler,
-                             public CefJSDialogHandler
+                             public CefJSDialogHandler,
+                             public CefPermissionHandler
     {
         IMPLEMENT_REFCOUNTING(NirnLabCefClient);
 
@@ -18,6 +21,7 @@ namespace NL::CEF
         CefRefPtr<NL::Render::IRenderLayer> m_cefRenderLayer = nullptr;
         CefRefPtr<CefRenderHandler> m_cefRenderHandler = nullptr;
         CefRefPtr<CefBrowser> m_cefBrowser = nullptr;
+        std::shared_ptr<NL::Providers::ICEFSettingsProvider> m_settingsProvider;
 
     public:
         NirnLabCefClient(std::shared_ptr<NL::Providers::ICEFSettingsProvider> a_settingsProvider);
@@ -38,6 +42,7 @@ namespace NL::CEF
         CefRefPtr<CefLoadHandler> GetLoadHandler() override;
         CefRefPtr<CefRenderHandler> GetRenderHandler() override;
         CefRefPtr<CefJSDialogHandler> GetJSDialogHandler() override;
+        CefRefPtr<CefPermissionHandler> GetPermissionHandler() override;
         bool OnProcessMessageReceived(CefRefPtr<CefBrowser> browser,
                                       CefRefPtr<CefFrame> frame,
                                       CefProcessId source_process,
@@ -68,5 +73,20 @@ namespace NL::CEF
                                 const CefString& default_prompt_text,
                                 CefRefPtr<CefJSDialogCallback> callback,
                                 bool& suppress_message) override;
+
+        // CefPermissionHandler
+        bool OnRequestMediaAccessPermission(CefRefPtr<CefBrowser> browser,
+                                            CefRefPtr<CefFrame> frame,
+                                            const CefString& requesting_origin,
+                                            uint32_t requested_permissions,
+                                            CefRefPtr<CefMediaAccessCallback> callback) override;
+        bool OnShowPermissionPrompt(CefRefPtr<CefBrowser> browser,
+                                    uint64_t prompt_id,
+                                    const CefString& requesting_origin,
+                                    uint32_t requested_permissions,
+                                    CefRefPtr<CefPermissionPromptCallback> callback) override;
+        void OnDismissPermissionPrompt(CefRefPtr<CefBrowser> browser,
+                                       uint64_t prompt_id,
+                                       cef_permission_request_result_t result) override;
     };
 }

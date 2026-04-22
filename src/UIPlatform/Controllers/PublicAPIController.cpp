@@ -91,6 +91,11 @@ namespace NL::Controllers
     {
         std::lock_guard locker(m_initPlatformServiceMutex);
 
+        NL::UI::Settings defaultSettings{};
+        const auto* effectiveSettings = a_settings == nullptr ? &defaultSettings : a_settings;
+
+        SetSettingsProvider(effectiveSettings);
+
         auto& platformService = NL::Services::UIPlatformService::GetSingleton();
         if (platformService.IsInited())
         {
@@ -98,22 +103,30 @@ namespace NL::Controllers
         }
 
         NL::Converters::KeyInputConverter::UpdateKeyboardLayouts();
-        NL::Converters::KeyInputConverter::SetNativeMenuLangSwitching(a_settings->nativeMenuLangSwitching);
-        if (a_settings->nativeMenuLangSwitching)
+        NL::Converters::KeyInputConverter::SetNativeMenuLangSwitching(effectiveSettings->nativeMenuLangSwitching);
+        if (effectiveSettings->nativeMenuLangSwitching)
         {
             // Some plugins (like SkyrimSouls) can hook translate functions, we need to hook them after all plugins
             NL::Hooks::CharGeneratorHook::Install();
         }
 
-        SetSettingsProvider(a_settings);
         return platformService.InitAndShowMenuWithSettings(GetSettingsProvider());
     }
 
     void PublicAPIController::SetSettingsProvider(const NL::UI::Settings* a_settings)
     {
-        if (a_settings == nullptr || m_settingsProvider != nullptr)
+        if (a_settings == nullptr)
         {
             return;
+        }
+
+        if (m_settingsProvider != nullptr)
+        {
+            if (const auto customSettings = std::dynamic_pointer_cast<NL::Providers::CustomCEFSettingsProvider>(m_settingsProvider))
+            {
+                customSettings->SetGlobalSettings(*a_settings);
+                return;
+            }
         }
 
         m_settingsProvider = std::make_shared<NL::Providers::CustomCEFSettingsProvider>(*a_settings);

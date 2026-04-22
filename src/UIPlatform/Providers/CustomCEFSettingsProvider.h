@@ -17,6 +17,7 @@ namespace NL::Providers
         CustomCEFSettingsProvider(NL::UI::Settings a_settings);
         virtual ~CustomCEFSettingsProvider() override = default;
 
+        void SetGlobalSettings(NL::UI::Settings a_settings);
         virtual NL::UI::Settings GetGlobalSettings() override;
         virtual CefSettings GetCefSettings() override;
         virtual CefBrowserSettings GetCefBrowserSettings() override;

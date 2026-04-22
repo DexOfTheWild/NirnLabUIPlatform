@@ -9,6 +9,18 @@ namespace NL::UI
     };
 
     /// <summary>
+    /// Chromium media-stream permission handling for getUserMedia().
+    /// Default keeps prior behavior (embedded permission UI may not resolve; callers should opt in explicitly).
+    /// </summary>
+    enum class MediaAccessPermissionPolicy : unsigned char
+    {
+        Default = 0,
+        /// Allow microphone-only capture on secure origins (https, or localhost / 127.0.0.1 over http).
+        /// Does not auto-allow camera or screen capture.
+        SecureOriginAudioCapture = 1,
+    };
+
+    /// <summary>
     /// Global (API) settings
     /// </summary>
     struct Settings
@@ -25,7 +37,8 @@ namespace NL::UI
         /// Renderer type
         /// </summary>
         RendererType rendererType = RendererType::SyncCopy;
-        char pad1[2] = {};
+        MediaAccessPermissionPolicy mediaAccessPermissionPolicy = MediaAccessPermissionPolicy::Default;
+        char padReserved{};
     };
     static_assert(sizeof(Settings) == 8);
 
